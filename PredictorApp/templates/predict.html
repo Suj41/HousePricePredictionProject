@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nepal House Price Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+  <div class="wrapper">
+
+    <header>
+      <div class="badge">Machine Learning · Nepal Real Estate</div>
+      <h1>Predict Your<br><span>House Price</span></h1>
+      <p class="sub">Fill in the property details below. Our trained regression model estimates the market price in
+        Nepalese Rupees.</p>
+    </header>
+
+    <form method="POST" action="{% url 'predict' %}">
+      {% csrf_token %}
+      <div class="card">
+
+        <!-- LOCATION -->
+        <div class="section-label">Location</div>
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="field">
+            <label for="id_city">City</label>
+            {{ form.city }}
+            {% if form.city.errors %}<span class="error-msg">{{ form.city.errors|join:", " }}</span>{% endif %}
+          </div>
+          <div class="field">
+            <label for="id_address">Area / Neighbourhood</label>
+            {{ form.address }}
+            {% if form.address.errors %}<span class="error-msg">{{ form.address.errors|join:", " }}</span>{% endif %}
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- PROPERTY DETAILS -->
+        <div class="section-label">Property details</div>
+        <div class="grid-3" style="margin-bottom:16px;">
+          <div class="field">
+            <label for="id_bedrooms">Bedrooms</label>
+            {{ form.bedrooms }}
+            {% if form.bedrooms.errors %}<span class="error-msg">{{ form.bedrooms.errors|join:", " }}</span>{% endif %}
+          </div>
+          <div class="field">
+            <label for="id_bathrooms">Bathrooms</label>
+            {{ form.bathrooms }}
+            {% if form.bathrooms.errors %}<span class="error-msg">{{ form.bathrooms.errors|join:", " }}</span>{% endif%}
+          </div>
+          <div class="field">
+            <label for="id_floors">Floors</label>
+            {{ form.floors }}
+            {% if form.floors.errors %}<span class="error-msg">{{ form.floors.errors|join:", " }}</span>{% endif %}
+          </div>
+          <div class="field">
+            <label for="id_parking">Parking spots</label>
+            {{ form.parking }}
+            {% if form.parking.errors %}<span class="error-msg">{{ form.parking.errors|join:", " }}</span>{% endif %}
+          </div>
+          <div class="field">
+            <label for="id_face">Facing direction</label>
+            {{ form.face }}
+            {% if form.face.errors %}<span class="error-msg">{{ form.face.errors|join:", " }}</span>{% endif %}
+          </div>
+          <div class="field">
+            <label for="id_area">Land area (Aana)</label>
+            {{ form.area }}
+            <span class="field-hint">Enter area converted to Aana</span>
+            {% if form.area.errors %}<span class="error-msg">{{ form.area.errors|join:", " }}</span>{% endif %}
+          </div>
+        </div>
+
+        <!-- SUBMIT -->
+        <div class="submit-row">
+          <button type="submit" class="btn-predict">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4l3 3" />
+            </svg>
+            Predict Price
+          </button>
+          <button type="reset" class="btn-reset">Clear form</button>
+        </div>
+
+        <!-- RESULT -->
+        {% if result %}
+        <div class="result-card">
+          <div class="result-left">
+            <div class="result-label">Estimated market price</div>
+            <div class="result-price">
+              NPR {{ result|floatformat:0 }}
+            </div>
+            <div class="result-sub">Based on similar properties in {{ form.city.value }}</div>
+            <div class="specs" style="margin-top:14px;">
+              <div class="spec-item">
+                <span class="spec-val">{{ form.bedrooms.value }}</span>
+                <span class="spec-key">Bedrooms</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-val">{{ form.area.value }}</span>
+                <span class="spec-key">Aana</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-val">{{ form.floors.value }}</span>
+                <span class="spec-key">Floors</span>
+              </div>
+            </div>
+          </div>
+          <div class="result-badge"> Model prediction</div>
+        </div>
+        {% endif %}
+
+      </div>
+    </form>
+
+    <footer>Nepal House Price Predictor · Powered by scikit-learn regression</footer>
+
+  </div>
+
+  <script src="{% static 'js/script.js' %}"></script>
+</body>
+
+</html>
